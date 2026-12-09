@@ -155,6 +155,29 @@ def cargar_ejemplo(nombre):
     return _al_cargar(_datos_cargados(nombre, tabla, [], ",", "utf-8")) + [archivo]
 
 
+def descargar_sin_duplicados(datos):
+    """Crea una copia descargable del CSV sin filas completamente repetidas."""
+    if not datos:
+        return None, "✍️ Primero cargue un archivo o un ejemplo en la pestaña 📁 Cargar."
+
+    original = datos["tabla"]
+    limpio = original.drop_duplicates()
+    eliminadas = len(original) - len(limpio)
+
+    nombre = os.path.splitext(os.path.basename(datos["nombre"]))[0]
+    carpeta = tempfile.mkdtemp()
+    ruta = os.path.join(carpeta, f"{nombre}_sin_duplicados.csv")
+
+    limpio.to_csv(ruta, index=False, encoding="utf-8-sig")
+
+    mensaje = (
+        f"✅ Archivo listo. Se eliminaron {eliminadas} filas duplicadas "
+        f"y quedaron {len(limpio)} filas."
+    )
+
+    return ruta, mensaje
+
+
 # ---------- Analizar ----------
 
 def contexto_actual(datos):
@@ -349,6 +372,9 @@ def pestanas(datos):
                 descripcion = gr.Markdown(EJEMPLOS[list(EJEMPLOS)[0]][1])
                 usar = gr.Button("Usar este ejemplo", variant="primary")
                 descarga = gr.File(label="Ejemplo en CSV (para abrirlo en Colab o en Excel)", interactive=False)
+                limpiar_btn = gr.Button("Quitar duplicados y descargar CSV")
+                archivo_limpio = gr.File(label="CSV sin filas duplicadas", interactive=False)
+                estado_limpieza = gr.Markdown()
             with gr.Column(scale=2):
                 resumen = gr.Markdown()
                 with gr.Tabs():
@@ -415,6 +441,7 @@ def pestanas(datos):
                         *espacios[0::4], informe, x, y, grupo, contexto_chat, chat, contador]
     archivo.upload(cargar_archivo, inputs=[archivo], outputs=SALIDAS_CARGA + [descarga])
     usar.click(cargar_ejemplo, inputs=[ejemplo], outputs=SALIDAS_CARGA + [descarga])
+    limpiar_btn.click(descargar_sin_duplicados,inputs=[datos],outputs=[archivo_limpio, estado_limpieza])
     ejemplo.change(lambda n: EJEMPLOS[n][1], inputs=[ejemplo], outputs=[descripcion])
 
     proponer_btn.click(proponer, inputs=[pregunta, datos], outputs=[plan, hallazgos, *espacios, datos, informe])

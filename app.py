@@ -37,7 +37,7 @@ def probar_conexion():
         return f"❌ No fue posible conectar con Gemini: {e}", estado_cuota()
 
 
-with gr.Blocks(title="Analista de datos CSV") as demo:
+with gr.Blocks(title="Computación en la Nube · Facultad de Estadística, Universidad Santo Tomás. App de Sebastian Aragon")) as demo:
     gr.Markdown("# 📊 Analista de datos CSV\n"
                 "Computación en la Nube · Facultad de Estadística, Universidad Santo Tomás")
     datos = gr.State(None)       # archivo cargado por esta persona, su análisis y su chat
